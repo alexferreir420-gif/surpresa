@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surpresinha..</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600&display=swap');
+
+    :root{
+      --btn-padding-y: 0.75rem;
+      --btn-padding-x: 1.75rem;
+      --btn-radius: 9999px; /* pill */
+      --button-gap: 1.25rem;
+    }
+
+    body {
+      background-color: #fff5f5;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    .cursive { font-family: 'Dancing Script', cursive; }
+
+    /* Romantic heading: keep single-line and preserve descenders */
+    .romantic {
+      font-family: 'Dancing Script', cursive;
+      color: #e11d48; /* rose-600 */
+      display: inline-block;
+      /* allow descenders (y, g, j) to show */
+      line-height: 1.12;
+      /* keep phrase on one line */
+      white-space: nowrap;
+      /* responsive sizing */
+      font-size: clamp(1.25rem, 5.6vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 4px 18px rgba(225,29,72,0.12), 0 1px 0 rgba(255,255,255,0.02);
+      /* small bottom padding to avoid clipping on some browsers */
+      padding-bottom: 0.06em;
+    }
+
+    .btn-transition { transition: all 300ms cubic-bezier(0.165, 0.84, 0.44, 1); }
+
+    .heart-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .gif-display {
+      width: 256px;
+      height: 256px;
+      object-fit: cover;
+      border-radius: 1.5rem;
+    }
+
+    /* Buttons area */
+    .buttons-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--button-gap);
+      min-height: 120px;
+      width: 100%;
+      padding: 0.25rem;
+      pointer-events: auto;
+    }
+
+    /* Base button style */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: var(--btn-padding-y) var(--btn-padding-x);
+      border-radius: var(--btn-radius);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: white;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transform-origin: center center;
+      transition: transform 220ms cubic-bezier(.22,.9,.29,1), opacity 220ms;
+      will-change: transform, opacity;
+      z-index: 50;
+    }
+
+    /* Improved shapes and subtle gradients */
+    #yes-btn {
+      background: linear-gradient(180deg,#34d399 0%,#10b981 100%);
+    }
+    #yes-btn:hover { filter: brightness(0.98) saturate(1.05); transform: translateY(-3px) scale(1.02); }
+
+    #no-btn {
+      background: linear-gradient(180deg,#fb7185 0%,#ef4444 100%);
+    }
+    #no-btn:hover { filter: brightness(0.98); transform: translateY(-3px) scale(1.02); }
+
+    /* Running/absolute class for NO button so it can move freely without layout jumps */
+    .runaway {
+      position: fixed; /* full-screen placement */
+      transition: left 420ms cubic-bezier(.22,.9,.29,1), top 420ms cubic-bezier(.22,.9,.29,1), transform 240ms;
+      z-index: 60;
+      touch-action: manipulation;
+      margin: 0;
+    }
+
+    /* Make sure the button text stays legible on small screens */
+    @media (max-width: 480px) {
+      .gif-display { width: 200px; height: 200px; }
+      .btn { font-size: 1rem; padding: 0.6rem 1.25rem; }
+      .buttons-wrapper { min-height: 110px; }
+      .romantic { font-size: clamp(1rem, 7.6vw, 2.25rem); line-height: 1.15; }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+  <div id="main-container" class="text-center p-6 max-w-2xl w-full">
+    <!-- Main Proposal Screen -->
+    <div id="proposal-screen" class="space-y-6">
+      <div id="image-container" class="flex justify-center">
+        <img
+          id="display-gif"
+          alt="Gatinhos fofos a beijarem-se"
+          src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW1rN2phbHY0emZkbTc4eGo0Z204dWE5cWl2a2JqMzFseTIzOHRoNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Zl7u48zLVFgLpRwq6f/giphy.gif"
+          style="border-radius: 20px;"
+          class="gif-display shadow-lg"
+          loading="lazy"
+        >
+        </img>
+      </div>
+
+      <!-- Romantic heading: forced single-line (emoji included) -->
+      <h1 id="question-text" class="romantic" aria-label="Will you be my Valentine? coração vermelho">
+        Will you be my Valentine? ❤️
+      </h1>
+
+      <div class="flex flex-col items-center justify-center gap-4 relative">
+        <div id="buttons-wrapper" class="buttons-wrapper" aria-hidden="false">
+          <button id="yes-btn" class="btn btn-transition" aria-label="Sim — aceitar" type="button">Sim</button>
+          <button id="no-btn" class="btn btn-transition" aria-label="Não — recusar" type="button">Não</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-screen" class="hidden space-y-8">
+      <div class="flex justify-center">
+        <img
+          src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGRmbDZ4ZmdrbGRmeXZwMnpmYzJ1dmQzOGo1OGsxNGR4NnJvdnNvdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W1hd3uXRIbddu/giphy.gif"
+          style="border-radius: 20px;"
+        >
+        </img>
+      </div>
+
+      <h1 class="text-4xl md:text-5xl font-bold text-rose-600 cursive leading-tight flex items-center justify-center gap-2">
+        Fico feliz que sim minha txururuca!!! ❤️
+      </h1>
+    </div>
+  </div>
+
+  <canvas id="heartCanvas" class="heart-bg"></canvas>
+
+  <script>
+    // Phrases shown on successive "No" clicks
+    const noPhrases = [
+      "Não",
+      "Tens a certeza?",
+      "Tens mesmo a certeza??",
+      "Babes nãooooooo",
+      "VOU CHORAR CUTIE PATOTIEE...",
+      "Você partiu meu coraçãooo, ai meu coração!",
+      "PENSA EM MIM, NO ROCKY, NA AMORA :((",
+      "MAS EU AMO ESSE RABINHO!!!"
+    ];
+
+    // Progressive sad GIFs (direct GIF URLs)
+    const sadGifs = [
+      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHFhZWtocHBlcmh5MDlnMXozdXRrM243emJpMjQ3YXVhMHU1bG9lciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/wr7oA0rSjnWuiLJOY5/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDJmeWhneHNoaHYxMGxvNnRveGFteHZidWh1bGhwZnh1cXhuaXF5NiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/mi4ec226vjAkehSLk0/giphy.gif",
+      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ21wZXE2NHVvamwxa2ZlMHF3bXRvdTdid2R0dGczcHViOTBwN3BmMiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sMK7zYV1hGGAajEznq/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmpmZG16NGVhbXN5b3lidzNmMHUxaHZ5bTltcjk1cnEzenk4eGF4OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/N92tr5rzjZx7wnRKiy/giphy.gif",
+      "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWhtOGU2dHQwYWc3OG9vZGQxdTFxN3lzMG5odG9rcWlheXhtN3FibSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/aWMJvA76tNnBR9gkpT/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExeXM4YjI1MTZkdTU0dTl2M2NqdDNseTRhdW54YnZzZ3p6azNwemlueiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dT7LBdAZP1Rh6/giphy.gif",
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExMm9sejZpcGVmMmQ0ejJpbjU2YW1hcGRpNzB0bG9sanprZ3NtaHMyZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/M9yC8b0x7Y7oA/giphy.gif",
+      "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXY3Mnl0bmJrMmRranVmN3g0cXMzMmxub2RqbHYwZnp4aDJjZGN2OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RjVP4ZoxA3xeReLQT0/giphy.gif"
+    ];
+
+    let noCount = 0;
+    // Growth parameters for SIM button - increased growth & larger max scale
+    let yesScale = 1;
+    const YES_GROWTH = 0.9;
+    const YES_MAX_SCALE = 9;
+
+    const yesBtn = document.getElementById('yes-btn');
+    const noBtn = document.getElementById('no-btn');
+    const displayGif = document.getElementById('display-gif');
+    const proposalScreen = document.getElementById('proposal-screen');
+    const successScreen = document.getElementById('success-screen');
+    const wrapper = document.getElementById('buttons-wrapper');
+    const questionText = document.getElementById('question-text');
+    const mainContainer = document.getElementById('main-container');
+
+    // Keyboard activation (Enter/Space)
+    [yesBtn, noBtn].forEach(btn => {
+      btn.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+      });
+    });
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function rectsIntersect(a, b, padding = 8) {
+      return !(a.right + padding < b.left - padding ||
+               a.left - padding > b.right + padding ||
+               a.bottom + padding < b.top - padding ||
+               a.top - padding > b.bottom + padding);
+    }
+
+    function moveNoToRandomAvoidingObstructions() {
+      const viewportW = window.innerWidth;
+      const viewportH = window.innerHeight;
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const pad = 12;
+
+      const btnRect = noBtn.getBoundingClientRect();
+      if (!noBtn.classList.contains('runaway')) {
+        noBtn.style.left = Math.max(pad, Math.min(btnRect.left, viewportW - btnW - pad)) + 'px';
+        noBtn.style.top = Math.max(pad, Math.min(btnRect.top, viewportH - btnH - pad)) + 'px';
+        noBtn.classList.add('runaway');
+      }
+
+      const forbidden = [];
+      forbidden.push(yesBtn.getBoundingClientRect());
+      forbidden.push(questionText.getBoundingClientRect());
+      forbidden.push(displayGif.getBoundingClientRect());
+      forbidden.push(mainContainer.getBoundingClientRect());
+
+      const maxAttempts = 80;
+      let attempt = 0;
+      let newLeft, newTop, candidateRect, ok;
+      do {
+        newLeft = randInt(pad, Math.max(pad, viewportW - btnW - pad));
+        newTop = randInt(pad, Math.max(pad, viewportH - btnH - pad));
+        candidateRect = {
+          left: newLeft,
+          top: newTop,
+          right: newLeft + btnW,
+          bottom: newTop + btnH
+        };
+        ok = true;
+        for (const forb of forbidden) {
+          if (rectsIntersect(candidateRect, forb, 14)) {
+            ok = false;
+            break;
+          }
+        }
+        attempt++;
+      } while (!ok && attempt < maxAttempts);
+
+      if (!ok) {
+        attempt = 0;
+        do {
+          newLeft = randInt(pad, Math.max(pad, viewportW - btnW - pad));
+          newTop = randInt(pad, Math.max(pad, viewportH - btnH - pad));
+          candidateRect = { left: newLeft, top: newTop, right: newLeft + btnW, bottom: newTop + btnH };
+          if (!rectsIntersect(candidateRect, yesBtn.getBoundingClientRect(), 10)) { ok = true; break; }
+          attempt++;
+        } while (attempt < 60);
+      }
+
+      noBtn.style.left = newLeft + 'px';
+      noBtn.style.top = newTop + 'px';
+      noBtn.style.transform = 'translateZ(0)';
+    }
+
+    noBtn.addEventListener('click', () => {
+      noCount++;
+
+      const phraseIdx = Math.min(noCount, noPhrases.length - 1);
+      noBtn.innerText = noPhrases[phraseIdx];
+
+      const sadIdx = Math.min(noCount - 1, sadGifs.length - 1);
+      if (sadGifs[sadIdx]) displayGif.src = sadGifs[sadIdx];
+
+      yesScale = Math.min(yesScale + YES_GROWTH, YES_MAX_SCALE);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.zIndex = 70;
+
+      moveNoToRandomAvoidingObstructions();
+
+      if (yesScale > 5) {
+        noBtn.style.opacity = '0.9';
+      }
+      if (yesScale > 7) {
+        noBtn.style.opacity = '0.75';
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      proposalScreen.classList.add('hidden');
+      successScreen.classList.remove('hidden');
+      startHearts();
+    });
+
+    function maintainNoVisibility() {
+      if (!noBtn.classList.contains('runaway')) return;
+      const viewportW = window.innerWidth, viewportH = window.innerHeight;
+      const btnW = noBtn.offsetWidth, btnH = noBtn.offsetHeight;
+      const pad = 12;
+      const currentLeft = parseFloat(noBtn.style.left) || 0;
+      const currentTop = parseFloat(noBtn.style.top) || 0;
+      const clampedLeft = Math.min(Math.max(pad, currentLeft), Math.max(pad, viewportW - btnW - pad));
+      const clampedTop = Math.min(Math.max(pad, currentTop), Math.max(pad, viewportH - btnH - pad));
+      noBtn.style.left = clampedLeft + 'px';
+      noBtn.style.top = clampedTop + 'px';
+      const candidate = { left: clampedLeft, top: clampedTop, right: clampedLeft + btnW, bottom: clampedTop + btnH };
+      if (rectsIntersect(candidate, yesBtn.getBoundingClientRect(), 8)) {
+        moveNoToRandomAvoidingObstructions();
+      }
+    }
+    window.addEventListener('resize', maintainNoVisibility);
+
+    // Canvas hearts
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+    let rafId = null;
+    let heartsRunning = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      hearts.forEach(h => {
+        h.x = Math.random() * canvas.width;
+        h.y = canvas.height + Math.random() * 120;
+      });
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Heart {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 20 + Math.random() * 150;
+        this.size = Math.random() * 18 + 8;
+        this.speed = Math.random() * 1.8 + 0.6;
+        this.opacity = Math.random() * 0.5 + 0.25;
+        this.twist = (Math.random() - 0.5) * 0.8;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.bezierCurveTo(this.x - this.size/2, this.y - this.size/2,
+                          this.x - this.size, this.y + this.size/3,
+                          this.x, this.y + this.size);
+        ctx.bezierCurveTo(this.x + this.size, this.y + this.size/3,
+                          this.x + this.size/2, this.y - this.size/2,
+                          this.x, this.y);
+        ctx.fill();
+        ctx.restore();
+      }
+      update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.y * 0.01) * this.twist;
+        if (this.y < -40) this.reset();
+      }
+    }
+
+    function startHearts() {
+      if (heartsRunning) return;
+      heartsRunning = true;
+      hearts = [];
+      for (let i=0;i<60;i++) hearts.push(new Heart());
+      function animate() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for (let h of hearts) { h.update(); h.draw(); }
+        rafId = requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // Preload GIFs to reduce visual flicker
+    function preload(urls=[]) {
+      urls.forEach(u => { const i = new Image(); i.src = u; });
+    }
+    preload([displayGif.src, document.getElementById('success-gif').src, ...sadGifs]);
+
+  </script>
+</body>
+</html>
